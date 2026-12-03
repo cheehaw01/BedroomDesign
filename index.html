@@ -32,7 +32,7 @@ button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 <div class="row" id="views"><span class="lbl">View</span><button data-v="dollhouse" class="on">Dollhouse</button><button data-v="top">Top</button><button data-v="door">From door</button><button data-v="bed">From bed</button><button data-v="desk">At desk</button><button data-v="free">Free fly</button></div>
 <div class="row" id="times"><span class="lbl">Time</span><button data-t="morning">Morning</button><button data-t="day" class="on">Day</button><button data-t="evening">Evening</button><button data-t="night">Night</button></div>
 <div class="row"><span class="lbl">Open</span><button id="gWin">Windows</button><button id="gDrw">Bed drawers</button><button id="gCab">Wardrobe doors</button><button id="gDoor" class="on">Entry door</button></div>
-<div class="row"><span class="lbl">Show</span><button id="tLabels" class="on">Labels</button><button id="tLed">LED strip</button><button id="tCeil">Ceiling light</button>
+<div class="row"><span class="lbl">Show</span><button id="tLabels" class="on">Labels</button><button id="tLed">Panel LED</button><button id="tLedBed">Bed LED</button><button id="tLedCab">Wardrobe LED</button><button id="tCeil">Ceiling light</button>
 <label class="sl">Table <input id="th" type="range" min="70" max="120" value="75" aria-label="Table height"><span id="thv">75 cm</span></label></div>
 <div class="note">Click a window, drawer, door or the lamp to open it. Drag to look, scroll or pinch to zoom. Move freely with W A S D or arrow keys (Q down, E up, Shift faster) or the pad. Assumed: ceiling 2.7 m, panel 1 m, AC position approximate.</div>
 </div></div>
@@ -103,11 +103,15 @@ var oak=0xc9a074,walnut=0x7c5a43;
 
 box(305,5,100,197.5,349.5,0,walnut);
 var ledMat=new THREE.MeshBasicMaterial({color:0x6b6b6b});
-var led=new THREE.Mesh(new THREE.BoxGeometry(2.45,0.006,0.012),ledMat);led.position.set(2.275,1.003,-3.495);scene.add(led);
-var ledLights=[1.4,2.3,3.2].map(function(x){var l=new THREE.PointLight(0xffc98a,0.4,2.2);l.position.set(x,1.1,-3.42);l.visible=false;scene.add(l);return l;});
+var led=new THREE.Mesh(new THREE.BoxGeometry(3.04,0.006,0.012),ledMat);led.position.set(1.975,1.003,-3.495);scene.add(led);
+var ledLights=[0.8,1.95,3.1].map(function(x){var l=new THREE.PointLight(0xffc98a,0.4,2.2);l.position.set(x,1.1,-3.42);l.visible=false;scene.add(l);return l;});
 
 // bedstead with drawers
-box(160,215,38,270,239.5,0,walnut);
+box(160,215,33,270,239.5,5,walnut);box(148,203,5,270,239.5,0,0x2a2a2a);
+var ledBedMat=new THREE.MeshBasicMaterial({color:0x6b6b6b});
+function strip(m,w,d,h,x,y,z){var s=new THREE.Mesh(new THREE.BoxGeometry(w/100,h/100,d/100),m);s.position.set(x/100,(z+h/2)/100,-y/100);scene.add(s);return s;}
+var bedStrips=[strip(ledBedMat,150,1.2,0.6,270,135,4.3),strip(ledBedMat,1.2,205,0.6,193,239.5,4.3),strip(ledBedMat,160,0.8,1.2,270,131.6,5.4),strip(ledBedMat,0.8,215,1.2,189.6,239.5,5.4)];
+var bedLights=[[2.7,0.03,-1.36],[1.93,0.03,-2.4]].map(function(p){var l=new THREE.PointLight(0xffb878,0.35,1.7);l.position.set(p[0],p[1],p[2]);l.visible=false;scene.add(l);return l;});
 box(150,200,22,270,245,38,0xefece6);
 box(154,135,9,270,212.5,60,0xb9c4cf);
 box(56,34,13,235,322,60,0xfbfbf9);box(56,34,13,305,322,60,0xfbfbf9);
@@ -119,8 +123,8 @@ bx(1.5,16,dp,-(w/2-2.75),11,-dp/2,0xe6d8c0);bx(1.5,16,dp,w/2-2.75,11,-dp/2,0xe6d
 bx(14,1.2,1.5,0,h-6,2.3,0x555b61);
 g.rotation.y=Math.atan2(ox,-oy);scene.add(g);
 reg('drw',g,function(v){g.position.set(x/100+ox*v*reach/100,z0/100,-y/100-oy*v*reach/100);});}
-drawer(74,70,28,232.5,132,5,0,-1,40);drawer(74,70,28,307.5,132,5,0,-1,40);
-drawer(120,60,28,190,201,5,-1,0,45);
+drawer(76,45,26,230,132,7,0,-1,40);drawer(76,45,26,310,132,7,0,-1,40);
+drawer(85,45,26,190,224.5,7,-1,0,45);
 
 // liftable table
 var colGeo=new THREE.BoxGeometry(0.06,1,0.06),colMat=mat(0x2d3035,{roughness:0.5});
@@ -132,14 +136,23 @@ box(46,46,5,118,232,44,dk);box(46,5,42,118,207,49,dk);box(6,6,38,118,232,6,dk);
 var disc=new THREE.Mesh(new THREE.CylinderGeometry(0.26,0.26,0.03,24),mat(dk));disc.position.set(1.18,0.03,-2.32);disc.castShadow=true;scene.add(disc);
 
 // wardrobe to the ceiling
-var cc=0xe6dccd;
-box(255,2,270,222.5,1,0,cc);box(255,58,2,222.5,31,268,cc);box(255,58,2,222.5,31,0,cc);box(2,58,270,96,31,0,cc);box(2,58,270,349,31,0,cc);
-for(var i=1;i<6;i++)box(1.8,58,266,95+42.5*i,31,2,cc);
-[55,110,165,220].forEach(function(z){box(251,56,1.8,222.5,31,z,cc);});
+var cc=0xe6dccd,X0=117,DW=(350-X0)/6;
+var csh=new THREE.Shape();csh.moveTo(0.95,0);csh.lineTo(1.17,0);csh.lineTo(1.17,0.6);csh.absarc(1.17,0.38,0.22,Math.PI/2,Math.PI,false);csh.lineTo(0.95,0);
+var cg=new THREE.ExtrudeGeometry(csh,{depth:2.7,bevelEnabled:false,curveSegments:20});cg.rotateX(-Math.PI/2);
+var cap=new THREE.Mesh(cg,mat(0xf0e9de));cap.castShadow=true;cap.receiveShadow=true;scene.add(cap);
+box(233,2,270,233.5,1,0,cc);box(233,58,2,233.5,31,268,cc);box(233,58,2,233.5,31,10,cc);box(2,58,270,349,31,0,cc);
+box(231,48,10,232.5,24,0,0x2d2f33);
+for(var i=1;i<6;i++)box(1.8,58,256,X0+DW*i,31,12,cc);
+[65,120,175,230].forEach(function(z){box(231,56,1.8,232.5,31,z,cc);});
+var ledCabMat=new THREE.MeshBasicMaterial({color:0x6b6b6b});
+var cabStrips=[strip(ledCabMat,229,1.2,0.8,232.5,49.2,9)];
+[65,120,175,230].forEach(function(z){cabStrips.push(strip(ledCabMat,229,1.2,0.6,232.5,57.5,z-0.7));});
+cabStrips.push(strip(ledCabMat,229,1.2,0.6,232.5,57.5,267.3));
+var cabLights=[1.8,2.9].map(function(x){var l=new THREE.PointLight(0xfff1d0,0.28,1.5);l.position.set(x,0.08,-0.52);l.visible=false;scene.add(l);return l;});
 for(var j=0;j<6;j++){(function(j){
-var left=j%2===0,w=42.5,hx=left?95+42.5*j:95+42.5*(j+1),sg=left?1:-1;
+var left=j%2===0,w=DW,hx=left?X0+DW*j:X0+DW*(j+1),sg=left?1:-1;
 var g=new THREE.Group();g.position.set(hx/100,0,-0.609);scene.add(g);
-var m=new THREE.Mesh(new THREE.BoxGeometry((w-0.4)/100,2.66,0.018),mat(0xf0e9de));m.position.set(sg*(w/2)/100,1.35,0);m.castShadow=true;m.receiveShadow=true;g.add(m);
+var m=new THREE.Mesh(new THREE.BoxGeometry((w-0.4)/100,2.56,0.018),mat(0xf0e9de));m.position.set(sg*(w/2)/100,1.4,0);m.castShadow=true;m.receiveShadow=true;g.add(m);
 var hn=new THREE.Mesh(new THREE.BoxGeometry(0.01,0.3,0.015),mat(0x555b61));hn.position.set(sg*(w-3.5)/100,1.0,0.016);g.add(hn);
 reg('cab',g,function(v){g.rotation.y=sg*v*1.75;});})(j);}
 
@@ -156,7 +169,7 @@ var dr=reg('door',doorG,function(v){doorG.rotation.y=(1-v)*Math.PI/2;});dr.t=1;d
 var lampMat=new THREE.MeshBasicMaterial({color:0xdedede}),lamp=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.04,28),lampMat);
 lamp.position.set(1.9,2.68,-1.9);scene.add(lamp);
 var bulb=new THREE.PointLight(0xffe0b0,0,9);bulb.position.set(1.9,2.5,-1.9);scene.add(bulb);
-var ceilOn=false,ledOn=false;
+var ceilOn=false,ledOn=false,bedOn=false,cabOn=false;
 
 // lights
 var hemi=new THREE.HemisphereLight(0xffffff,0xb9b3a8,0.8);scene.add(hemi);
@@ -164,17 +177,21 @@ var sun=new THREE.DirectionalLight(0xffffff,0.85);sun.castShadow=true;sun.shadow
 var sc=sun.shadow.camera;sc.left=-5;sc.right=5;sc.top=5;sc.bottom=-5;sc.near=1;sc.far=35;sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.02;
 sun.target.position.set(1.75,0,-1.75);scene.add(sun);scene.add(sun.target);
 var TIMES={
-morning:{bg:0xf0d9c4,sky:0xfff0dc,gnd:0xb9b3a8,hi:0.55,sc:0xffd2a0,si:1.1,sp:[9,4.2,1.2],glass:0xf6e4d0,go:0.18,ceil:0,led:0},
-day:{bg:0xd6e6f2,sky:0xffffff,gnd:0xb9b3a8,hi:0.9,sc:0xffffff,si:0.9,sp:[4,8,3],glass:0xbfd9ea,go:0.2,ceil:0,led:0},
-evening:{bg:0x5d4764,sky:0xffb48c,gnd:0x6d5a5a,hi:0.32,sc:0xff9a5c,si:0.8,sp:[-9,2.2,0.5],glass:0xe8a98a,go:0.25,ceil:1,led:1},
-night:{bg:0x0a0f1e,sky:0x3a4a78,gnd:0x15181c,hi:0.16,sc:0x8fa8ff,si:0.22,sp:[5,7,-3],glass:0x2a3a5a,go:0.45,ceil:0,led:1}};
+morning:{bg:0xf0d9c4,sky:0xfff0dc,gnd:0xb9b3a8,hi:0.55,sc:0xffd2a0,si:1.1,sp:[9,4.2,1.2],glass:0xf6e4d0,go:0.18,ceil:0,led:0,bed:0,cab:0},
+day:{bg:0xd6e6f2,sky:0xffffff,gnd:0xb9b3a8,hi:0.9,sc:0xffffff,si:0.9,sp:[4,8,3],glass:0xbfd9ea,go:0.2,ceil:0,led:0,bed:0,cab:0},
+evening:{bg:0x5d4764,sky:0xffb48c,gnd:0x6d5a5a,hi:0.32,sc:0xff9a5c,si:0.8,sp:[-9,2.2,0.5],glass:0xe8a98a,go:0.25,ceil:1,led:1,bed:1,cab:1},
+night:{bg:0x0a0f1e,sky:0x3a4a78,gnd:0x15181c,hi:0.16,sc:0x8fa8ff,si:0.22,sp:[5,7,-3],glass:0x2a3a5a,go:0.45,ceil:0,led:1,bed:1,cab:0}};
 function setCeil(on){ceilOn=!!on;bulb.intensity=on?0.7:0;lampMat.color.set(on?0xfff0d0:0xdedede);document.getElementById('tCeil').classList.toggle('on',!!on);}
 function setLed(on){ledOn=!!on;ledMat.color.set(on?0xffe0a8:0x6b6b6b);ledLights.forEach(function(l){l.visible=!!on;});document.getElementById('tLed').classList.toggle('on',!!on);}
+function setBedLed(on){bedOn=!!on;ledBedMat.color.set(on?0xffc28a:0x6b6b6b);bedLights.forEach(function(l){l.visible=!!on;});document.getElementById('tLedBed').classList.toggle('on',!!on);}
+function setCabLed(on){cabOn=!!on;ledCabMat.color.set(on?0xfff1d0:0x6b6b6b);cabLights.forEach(function(l){l.visible=!!on;});document.getElementById('tLedCab').classList.toggle('on',!!on);}
+bedStrips.forEach(function(s){s.userData.toggle=function(){setBedLed(!bedOn);};});
+cabStrips.forEach(function(s){s.userData.toggle=function(){setCabLed(!cabOn);};});
 lamp.userData.toggle=function(){setCeil(!ceilOn);};
 led.userData.toggle=function(){setLed(!ledOn);};
 function setTime(k){var t=TIMES[k];scene.background.set(t.bg);hemi.color.set(t.sky);hemi.groundColor.set(t.gnd);hemi.intensity=t.hi;
 sun.color.set(t.sc);sun.intensity=t.si;sun.position.set(1.75,0,-1.75).add(new THREE.Vector3(t.sp[0],t.sp[1],t.sp[2]).normalize().multiplyScalar(14));
-glassMat.color.set(t.glass);glassMat.opacity=t.go;setCeil(t.ceil);setLed(t.led);
+glassMat.color.set(t.glass);glassMat.opacity=t.go;setCeil(t.ceil);setLed(t.led);setBedLed(t.bed);setCabLed(t.cab);
 document.querySelectorAll('#times button').forEach(function(b){b.classList.toggle('on',b.dataset.t===k);});}
 
 var LB=[['Bed',270,200,64],['Desk',115,300,130],['Wardrobe',222,30,250],['AC (approx.)',56,250,250],['Door',0,50,212],['North window',75,352,240],['E2',350,278,240],['E1',350,119,240],['LED panel',260,349,106]];
@@ -230,6 +247,8 @@ document.querySelectorAll('#times button').forEach(function(b){b.addEventListene
 document.getElementById('tLabels').addEventListener('click',function(){labelsOn=!labelsOn;this.classList.toggle('on',labelsOn);});
 document.getElementById('tLed').addEventListener('click',function(){setLed(!ledOn);});
 document.getElementById('tCeil').addEventListener('click',function(){setCeil(!ceilOn);});
+document.getElementById('tLedBed').addEventListener('click',function(){setBedLed(!bedOn);});
+document.getElementById('tLedCab').addEventListener('click',function(){setCabLed(!cabOn);});
 var gb=[['gWin','win'],['gDrw','drw'],['gCab','cab'],['gDoor','door']].map(function(p){var b=document.getElementById(p[0]);b.addEventListener('click',function(){var any=G[p[1]].some(function(x){return !x.t;});G[p[1]].forEach(function(x){x.t=any?1:0;});});return [b,p[1]];});
 var sl=document.getElementById('th'),slv=document.getElementById('thv');
 sl.addEventListener('input',function(){var h=+sl.value;setTable(h);slv.textContent=h+' cm'+(h>114?' (above the window sill)':'');});
